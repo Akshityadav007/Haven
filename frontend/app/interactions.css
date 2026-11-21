@@ -1,0 +1,21 @@
+.folder-card-wrap{display:flex;align-items:center;min-width:0;border:1px solid #eaede8;background:#fff;border-radius:9px;padding-right:8px;box-shadow:0 1px 2px #12231204}
+.folder-card-wrap:hover{border-color:#cad8ca;background:#fcfdfb}
+.folder-card-wrap .folder-card{flex:1;min-width:0;border:0;box-shadow:none;background:transparent}
+.folder-actions{display:flex;gap:2px;flex:none;padding-right:4px}
+.folder-actions button{border:0;background:transparent;color:#858c85;border-radius:6px;padding:5px 6px;font-size:11px}
+.folder-actions button:hover{background:#eef3ed;color:var(--green)}
+.folder-actions select{max-width:120px;height:27px;border:1px solid #e5e9e3;border-radius:6px;background:#fff;padding:0 5px;font-size:9px;color:#566056}
+.overview-strip{display:flex;gap:10px;margin:0 0 27px}
+.overview-strip>div{display:flex;align-items:baseline;gap:7px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 14px;min-width:110px}
+.overview-strip b{font:700 14px Manrope,sans-serif;color:#485f4d}
+.overview-strip span{font-size:10px;color:#929991}
+.move-control{display:flex;gap:4px;align-items:center}
+.move-control select{height:29px;max-width:160px;border:1px solid #e5e9e3;border-radius:6px;background:#fff;padding:0 6px;color:#566056;font-size:10px;outline-color:#9bb49c}
+.move-control button{font-size:16px;padding:2px 7px}
+.file-row .file-actions{flex-wrap:wrap}
+.trash-can-icon{display:block;width:16px;height:16px;flex:none}
+.nav-item>span:has(.trash-can-icon){display:grid;place-items:center}
+.folder-actions .trash-can-icon{width:15px;height:15px}
+.file-actions button.icon-action{width:28px;height:28px;display:grid;place-items:center;flex:none;padding:0}
+.file-actions button.icon-action:hover,.folder-actions button:has(.trash-can-icon):hover{background:#fff0ed;color:#a04437}
+@media(max-width:650px){.overview-strip{gap:6px}.overview-strip>div{flex:1;min-width:0;display:grid;gap:3px;padding:9px}.overview-strip b{font-size:12px}}
