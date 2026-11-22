@@ -39,7 +39,11 @@ The API docs are at [http://localhost:8000/docs](http://localhost:8000/docs). Th
 
 The first administrator is created from environment variables on first startup. Changing `ADMIN_PASSWORD` later does not reset an existing account; use Settings to change it.
 
-To create a consistent local backup while writes are paused, run `./infrastructure/scripts/backup.ps1`. See [docs/deployment.md](docs/deployment.md) for recovery guidance.
+### Optional ORION Core registry
+
+Haven can advertise its API health to ORION Core without depending on Core for startup. To opt in, create the shared Docker network once (`docker network create orion-backbone`), set `ORION_SERVICE_TOKEN` in `.env` to the Haven token configured under the `haven` key in Core's `CORE_SERVICE_TOKENS_JSON`, and start using `docker compose -f docker-compose.yml -f compose.orion.yaml up --build -d`. Core must also use its `compose.orion.yaml` overlay. Haven refreshes its 120-second lease every 40 seconds; if Core is unavailable, Haven continues operating and the lease expires. This local bridge uses HTTP and bearer credentials, so keep the network restricted to trusted local containers.
+
+To create a consistent encrypted local backup, install age, set its public recipient in AGE_RECIPIENT, then run ./infrastructure/scripts/backup.ps1. The script fails closed without encryption and removes its temporary plaintext artifacts. See docs/deployment.md for recovery guidance.
 
 After Docker is running, check the required persistence path with `python infrastructure/scripts/verify_persistence.py`. It uploads a generated 100 MiB test file, restarts the API, verifies the same session and bytes survive, compares SHA-256 checksums, then removes its test object.
 

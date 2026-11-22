@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import hashlib
+import asyncio
 import os
 import re
 import secrets
 import tempfile
-import time
-import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -23,11 +22,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import DateTime, ForeignKey, Integer, String, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+from app.rate_limit import FailedLoginLimiter
+from app import core_registry
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://haven:haven-local@db:5432/haven"
+    database_url: str
     storage_root: Path = Path("/data")
     admin_username: str = "admin"
     admin_password: str = ""
@@ -40,8 +42,7 @@ settings = Settings()
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 hasher = PasswordHasher()
-login_attempts: dict[str, list[float]] = {}
-login_attempts_lock = threading.Lock()
+login_limiter = FailedLoginLimiter()
 SESSION_COOKIE = "haven_session"
 CSRF_COOKIE = "haven_csrf"
 
@@ -231,7 +232,11 @@ async def lifespan(_: FastAPI):
             if not db.scalar(select(User).where(User.username == settings.admin_username)):
                 db.add(User(username=settings.admin_username, password_hash=hasher.hash(settings.admin_password)))
                 db.commit()
-    yield
+    registration = asyncio.create_task(core_registry.heartbeat())
+    try:
+        yield
+    finally:
+        core_registry.stop_heartbeat(registration)
 
 
 app = FastAPI(title="HAVEN API", version="0.1.0", description="Local-first personal file storage", lifespan=lifespan)
@@ -253,23 +258,19 @@ def ready(db: Session = Depends(get_db)) -> dict:
 @app.post("/api/v1/auth/login")
 def login(body: LoginBody, response: Response, request: Request, db: Session = Depends(get_db)) -> dict:
     client = request.client.host if request.client else "unknown"
-    now_tick = time.monotonic()
-    with login_attempts_lock:
-        attempts = [stamp for stamp in login_attempts.get(client, []) if now_tick - stamp < 900]
-        if len(attempts) >= 5:
-            raise HTTPException(429, "Too many sign-in attempts. Try again in 15 minutes.", headers={"Retry-After": "900"})
-        login_attempts[client] = attempts
+    if login_limiter.is_limited(client):
+        raise HTTPException(429, "Too many sign-in attempts. Try again in 15 minutes.", headers={"Retry-After": "900"})
     user = db.scalar(select(User).where(User.username == body.username))
     if not user:
         hasher.hash(secrets.token_urlsafe(24))
-        with login_attempts_lock: login_attempts[client].append(now_tick)
+        login_limiter.record_failure(client)
         raise HTTPException(401, "Invalid username or password")
     try:
         hasher.verify(user.password_hash, body.password)
     except VerifyMismatchError:
-        with login_attempts_lock: login_attempts[client].append(now_tick)
+        login_limiter.record_failure(client)
         raise HTTPException(401, "Invalid username or password")
-    with login_attempts_lock: login_attempts.pop(client, None)
+    login_limiter.clear(client)
     token, csrf = secrets.token_urlsafe(48), secrets.token_urlsafe(32)
     db.add(SessionRecord(user_id=user.id, token_hash=token_digest(token), expires_at=datetime.now(timezone.utc) + timedelta(days=settings.session_days)))
     db.add(AuditEvent(user_id=user.id, action="login"))

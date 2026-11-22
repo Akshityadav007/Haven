@@ -8,6 +8,11 @@ The first code pass includes a FastAPI API, a Next.js web interface, PostgreSQL 
 
 The full product specification remains broader than this first pass: audit activity presentation, session/device controls, file preview, richer category/date search, complete folder actions in the UI, and a rehearsed restore workflow still need follow-up work.
 
+## Product fit and next step
+
+HAVEN's purpose is a private, self-hosted cloud drive for documents and files used across the user's AI infrastructure. The current local milestone already provides private folder/file organization, upload/download, name search, recoverable deletion, persistent local file bytes, and PostgreSQL metadata. This is sufficient for the present storage goal; pause new feature development while using the drive and confirming real storage/recovery needs.
+
+Direct machine access for AI systems (for example, scoped service tokens) is not implemented. The API currently uses the user's browser session. Add machine credentials and a least-privilege integration only when an AI client actually needs direct access; do not share the user's password with AI processes. Version history, mobile access, public sharing, and AI-powered document search remain unimplemented future work.
 ## 0. Establish the foundation
 
 - Confirm the repository layout and local development workflow.

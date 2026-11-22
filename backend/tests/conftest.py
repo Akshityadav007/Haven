@@ -1,8 +1,12 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 import app.main as main
 from app.main import Base, User, app, get_db, hasher, settings
@@ -14,7 +18,7 @@ def client(tmp_path, monkeypatch):
     TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
     monkeypatch.setattr(main, "engine", engine)
     monkeypatch.setattr(main, "SessionLocal", TestingSession)
-    main.login_attempts.clear()
+    main.login_limiter.reset()
     Base.metadata.create_all(engine)
     with TestingSession() as db:
         db.add(User(username="admin", password_hash=hasher.hash("correct horse battery staple")))

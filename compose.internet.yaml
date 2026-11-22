@@ -1,0 +1,32 @@
+services:
+  api:
+    ports: !reset []
+    command:
+      - sh
+      - -ec
+      - alembic -c alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=172.30.250.2
+    environment:
+      COOKIE_SECURE: "true"
+      FRONTEND_ORIGIN: https://${HAVEN_DOMAIN:?Set HAVEN_DOMAIN in .env}
+    networks:
+      default: {}
+      internet-edge:
+        ipv4_address: 172.30.250.3
+        aliases:
+          - haven-api
+  web:
+    ports: !reset []
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ""
+    networks:
+      default: {}
+      internet-edge:
+        ipv4_address: 172.30.250.4
+        aliases:
+          - haven-web
+networks:
+  default: {}
+  internet-edge:
+    name: orion-edge
+    external: true

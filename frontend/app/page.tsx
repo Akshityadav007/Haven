@@ -2,7 +2,7 @@
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 type Folder = { id: string; name: string; parent_id?: string | null };
 type Item = { id: string; name: string; folder_id?: string | null; size_bytes?: number; mime_type?: string; created_at?: string; deleted_at?: string };
 type Entry = { folders: Folder[]; files: Item[] };
