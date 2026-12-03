@@ -25,9 +25,9 @@ Once Compose is running, `python infrastructure/scripts/verify_persistence.py` e
 
 ## Internet deployment
 
-The coordinated Internet profile is maintained in the ORION Core Infrastructure repository under `deploy/internet/`. It adds a Caddy TLS gateway and same-origin API routing; the internet overlay removes Haven's API and web host port mappings, and PostgreSQL and raw file storage remain private. Set `COOKIE_SECURE=true` through the internet overlay so session cookies are only sent over HTTPS.
+The standalone Internet profile is maintained in this repository as `compose.internet.yaml`. It adds a Caddy TLS gateway with automatic certificate management and same-origin API routing. The gateway alone publishes ports 80 and 443; web, API, and PostgreSQL stay on a private internal Docker network, and the API trusts forwarded headers only from the gateway's fixed address. Set a real public `HAVEN_DOMAIN` in `.env`, point its DNS to this machine, and allow inbound TCP ports 80/443 (UDP 443 is optional for HTTP/3) before starting the profile with `docker compose -f docker-compose.yml -f compose.internet.yaml up --build -d`. This deployment has no dependency on another project or external proxy service.
 
-The profile is prepared but not cleared for public use until current container image HIGH/CRITICAL findings are resolved or explicitly reviewed, the existing Haven data has passed a verified backup/restore cutover, and the server firewall and authentication protections are confirmed. Do not publish database ports or raw storage paths. Forge and Haven should be reached only through the coordinated gateway, never by changing their individual ports to bind on all interfaces.
+The profile is prepared but not cleared for public use until current container image HIGH/CRITICAL findings are resolved or explicitly reviewed, the existing Haven data has passed a verified encrypted backup/restore rehearsal, and the host firewall and authentication protections are confirmed. Do not publish database ports or raw storage paths. Do not bind the web or API service directly to a public interface. Do not expose Haven until these gates are complete.
 
 ## Backup and restore
 

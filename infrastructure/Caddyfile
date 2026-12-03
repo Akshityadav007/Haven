@@ -1,0 +1,11 @@
+{
+	default_sni {$HAVEN_SNI}
+}
+
+{$HAVEN_DOMAIN} {
+	encode zstd gzip
+	
+	@api path /api/*
+	reverse_proxy @api api:8000
+	reverse_proxy web:3000
+}

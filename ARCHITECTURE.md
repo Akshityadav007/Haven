@@ -2,7 +2,7 @@
 
 ## Purpose
 
-HAVEN is a private, single-user file drive. It should first work on the user's existing Windows 11 machine, with data stored on a persistent local disk. Later it may move to a home server or NAS without rewriting application logic.
+HAVEN is a private, multi-user file drive. It should first work on the user's existing Windows 11 machine, with data stored on a persistent local disk. Later it may move to a home server or NAS without rewriting application logic.
 
 ## First deployment shape
 
@@ -24,7 +24,8 @@ Docker Compose coordinates local development services. Begin with only the servi
 - PostgreSQL stores metadata, not file contents. File records should refer to an opaque storage key, not expose arbitrary filesystem paths to clients.
 - Uploads should be streamed or handled in bounded chunks so memory use does not scale with file size.
 - A delete operation should move an item to recoverable trash in the MVP. Permanent deletion is a separate operation.
-- The initial product is single-user, but authorization checks should still be explicit at API boundaries.
+- Each account owns its folders, file metadata, trash, sessions, and audit records; API authorization checks enforce those boundaries.
+- Administrator and regular-user roles are explicit. Until the admin panel is built, local operators provision regular accounts through the API container CLI.
 
 ## Security and reliability
 
@@ -37,4 +38,6 @@ Docker Compose coordinates local development services. Begin with only the servi
 
 ## Deliberate scope limits
 
-No microservices, Kubernetes, distributed storage, public sharing, mobile client, or ORION indexing in the initial milestone. Integrations with Forge or ORION must use explicit APIs and can be planned after the reliable local drive milestone.
+No microservices, Kubernetes, distributed storage, public sharing, or mobile client in the initial milestone. HAVEN is a standalone application with no cross-project service integrations.
+
+User management through a browser-based admin panel is deferred; see [FUTURE_PLANS.md](FUTURE_PLANS.md).

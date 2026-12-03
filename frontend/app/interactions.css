@@ -1,16 +1,16 @@
-.folder-card-wrap{display:flex;align-items:center;min-width:0;border:1px solid #eaede8;background:#fff;border-radius:9px;padding-right:8px;box-shadow:0 1px 2px #12231204}
-.folder-card-wrap:hover{border-color:#cad8ca;background:#fcfdfb}
+.folder-card-wrap{display:flex;align-items:center;min-width:0;border:1px solid #ede7ef;background:#fff;border-radius:9px;padding-right:8px;box-shadow:0 1px 2px #24182e04}
+.folder-card-wrap:hover{border-color:#d8c7dd;background:#fdfafd}
 .folder-card-wrap .folder-card{flex:1;min-width:0;border:0;box-shadow:none;background:transparent}
 .folder-actions{display:flex;gap:2px;flex:none;padding-right:4px}
-.folder-actions button{border:0;background:transparent;color:#858c85;border-radius:6px;padding:5px 6px;font-size:11px}
-.folder-actions button:hover{background:#eef3ed;color:var(--green)}
-.folder-actions select{max-width:120px;height:27px;border:1px solid #e5e9e3;border-radius:6px;background:#fff;padding:0 5px;font-size:9px;color:#566056}
+.folder-actions button{border:0;background:transparent;color:#89818f;border-radius:6px;padding:5px 6px;font-size:11px}
+.folder-actions button:hover{background:#f0eaf2;color:var(--accent)}
+.folder-actions select{max-width:120px;height:27px;border:1px solid #e8e1eb;border-radius:6px;background:#fff;padding:0 5px;font-size:9px;color:#625968}
 .overview-strip{display:flex;gap:10px;margin:0 0 27px}
 .overview-strip>div{display:flex;align-items:baseline;gap:7px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 14px;min-width:110px}
-.overview-strip b{font:700 14px Manrope,sans-serif;color:#485f4d}
-.overview-strip span{font-size:10px;color:#929991}
+.overview-strip b{font:700 14px Manrope,sans-serif;color:#684c73}
+.overview-strip span{font-size:10px;color:#928b97}
 .move-control{display:flex;gap:4px;align-items:center}
-.move-control select{height:29px;max-width:160px;border:1px solid #e5e9e3;border-radius:6px;background:#fff;padding:0 6px;color:#566056;font-size:10px;outline-color:#9bb49c}
+.move-control select{height:29px;max-width:160px;border:1px solid #e8e1eb;border-radius:6px;background:#fff;padding:0 6px;color:#625968;font-size:10px;outline-color:#ad91bb}
 .move-control button{font-size:16px;padding:2px 7px}
 .file-row .file-actions{flex-wrap:wrap}
 .trash-can-icon{display:block;width:16px;height:16px;flex:none}
@@ -19,3 +19,137 @@
 .file-actions button.icon-action{width:28px;height:28px;display:grid;place-items:center;flex:none;padding:0}
 .file-actions button.icon-action:hover,.folder-actions button:has(.trash-can-icon):hover{background:#fff0ed;color:#a04437}
 @media(max-width:650px){.overview-strip{gap:6px}.overview-strip>div{flex:1;min-width:0;display:grid;gap:3px;padding:9px}.overview-strip b{font-size:12px}}
+
+.header-greeting{display:grid;gap:2px;min-width:122px;flex:none}
+.header-greeting span{font-size:8px;font-weight:700;letter-spacing:.15em;color:#9a94a0}
+.header-greeting strong{font:700 13px Manrope,sans-serif;color:#684c73}
+.top-actions{gap:9px}
+.theme-toggle{width:37px;height:37px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:#77717c;transition:transform .18s ease,background .18s ease,color .18s ease,border-color .18s ease}
+.theme-toggle svg{width:18px;height:18px}
+.theme-toggle:hover{transform:translateY(-2px);background:var(--accent-soft);color:var(--accent-strong)}
+.theme-toggle:active{transform:scale(.94)}
+.account-menu{position:relative;z-index:8}
+.account-trigger{height:39px;min-width:45px;padding:3px 8px 3px 4px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:999px;background:transparent;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.account-trigger:hover,.account-trigger[aria-expanded="true"]{background:var(--accent-soft);border-color:#e6d9eb;transform:translateY(-1px)}
+.account-avatar{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:50%;background:#eadfcf;color:#705c43;font-size:10px;font-weight:700;letter-spacing:.02em}
+.account-avatar.large{width:38px;height:38px;font-size:12px}
+.account-chevron{color:#837b87;font-size:15px;line-height:1;transition:transform .18s ease}
+.account-trigger[aria-expanded="true"] .account-chevron{transform:rotate(180deg)}
+.account-popover{position:absolute;top:calc(100% + 10px);right:0;width:244px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 48px #2117271c;animation:account-pop .18s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+.account-summary{display:flex;align-items:center;gap:10px;padding:7px 7px 11px}
+.account-summary>div{min-width:0;display:grid;gap:3px}
+.account-summary strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px Manrope,sans-serif;color:var(--ink)}
+.account-summary small{font-size:10px;color:var(--muted)}
+.account-role{padding:0 7px 10px;color:var(--muted);font-size:10px}
+.account-menu-divider{height:1px;background:var(--line);margin:0 2px 6px}
+.account-popover button{width:100%;height:36px;display:flex;align-items:center;gap:10px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#625968;text-align:left;font-size:11px;font-weight:600}
+.account-popover button span{width:16px;text-align:center;color:#89818f;font-size:14px}
+.account-popover button:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.account-popover button.signout-item{color:#a04437}
+.account-popover button.signout-item:hover{background:#fff0ed}
+.profile .more{border:0;background:transparent;padding:4px 7px;border-radius:7px;cursor:pointer}
+.profile .more:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.section-tools{display:flex;align-items:center;gap:10px}
+.section-tools .heading-actions{margin:0}
+.section-tools>.square-button{border-color:var(--accent-strong);background:var(--accent-strong);color:#fff;box-shadow:0 3px 9px #80618f28;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.section-tools>.square-button:hover{border-color:var(--accent);background:var(--accent);transform:translateY(-1px);box-shadow:0 5px 12px #80618f35}
+html[data-theme="dark"] .section-tools>.square-button{border-color:#b69bc2;background:#b69bc2;color:#241f28;box-shadow:0 3px 10px #0004}
+html[data-theme="dark"] .section-tools>.square-button:hover{border-color:#c8b0d2;background:#c8b0d2}
+.side-bottom{padding:10px 5px 2px}
+.storage-art{--storage-shadow:#d5c8dc;--storage-cloud:#fff;--storage-device:#f9f6fa;--storage-edge:#d8c9df;position:relative;height:82px;margin:0 0 7px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#eee7f1 0,transparent 70%)}
+.storage-art svg{position:relative;z-index:1;width:125px;height:82px;overflow:visible;animation:storage-float 5s ease-in-out infinite}
+.storage-spark{position:absolute;z-index:2;color:var(--accent);font-size:13px;line-height:1;animation:storage-twinkle 3.2s ease-in-out infinite}
+.storage-spark-one{top:14px;left:calc(50% + 40px)}
+.storage-spark-two{top:28px;left:calc(50% - 49px);font-size:20px;animation-delay:1.1s}
+.storage-label{position:relative;margin:0;padding:9px 10px;border:1px solid #e8deed;border-radius:9px;background:linear-gradient(110deg,#f7f2f8,#fff);color:#736779;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.storage-label:hover{transform:translateY(-1px);border-color:#d8c7dd;background:linear-gradient(110deg,#f3ebf6,#fff)}
+.storage-label b{color:var(--accent-strong);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .storage-art{--storage-shadow:#18131e;--storage-cloud:#45394c;--storage-device:#332a39;--storage-edge:#655372;background:radial-gradient(ellipse at 50% 100%,#342a3a 0,transparent 70%)}
+html[data-theme="dark"] .storage-label{border-color:#493c50;background:linear-gradient(110deg,#302635,#241f28);color:#c0b5c8}
+html[data-theme="dark"] .storage-label b{color:#d3bbdc}
+html[data-theme="dark"] .storage-label:hover{border-color:#655372;background:linear-gradient(110deg,#382d3f,#241f28)}
+html[data-theme="dark"] .searchbox{background:#241f28;border-color:#493c50;color:#cbbad2}
+html[data-theme="dark"] .searchbox:focus-within{border-color:#b69bc2;box-shadow:0 0 0 3px #b69bc228}
+html[data-theme="dark"] .searchbox input{background:transparent;color:#eee8f0;caret-color:#d3bbdc}
+html[data-theme="dark"] .searchbox input::placeholder{color:#a99faf;opacity:1}
+.searchbox:focus-within{border-color:#ad91bb;box-shadow:0 0 0 3px #80618f18}
+.app-shell{animation:haven-enter .45s cubic-bezier(.2,.7,.2,1) both}
+.welcome-card{animation:card-arrive .55s cubic-bezier(.2,.7,.2,1) both}
+.welcome-card .art-sun{animation:sun-breathe 5s ease-in-out infinite}
+.welcome-card .art-leaf{transform-origin:65% 85%;animation:leaf-sway 4.5s ease-in-out infinite}
+.nav-item,.folder-card,.file-card,.file-row,.primary,.new-button{transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.nav-item:hover,.folder-card:hover,.file-card:hover,.file-row:hover{transform:translateY(-1px)}
+.theme-toggle:focus-visible,.account-trigger:focus-visible,.account-popover button:focus-visible{outline:3px solid #b49bc0;outline-offset:2px}
+
+@keyframes haven-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes card-arrive{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes account-pop{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sun-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes leaf-sway{0%,100%{transform:rotate(-44deg)}50%{transform:rotate(-38deg)}}
+@keyframes storage-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+@keyframes storage-twinkle{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+
+:root[data-theme="dark"]{--ink:#eee8f0;--muted:#b0a6b4;--line:#3c3242;--paper:#241f28;--canvas:#17141a;--accent:#b69bc2;--accent-strong:#d3bbdc;--accent-soft:#382d3f;--shadow:0 12px 40px #0005}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--canvas);color:var(--ink)}
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] .settings-card,html[data-theme="dark"] .login-card,html[data-theme="dark"] .account-popover,html[data-theme="dark"] .file-card,html[data-theme="dark"] .file-list,html[data-theme="dark"] .folder-card-wrap,html[data-theme="dark"] .folder-card,html[data-theme="dark"] .searchbox,html[data-theme="dark"] .overview-strip>div{background:#211c25;border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .topbar{background:#1b1720ed;border-color:var(--line)}
+html[data-theme="dark"] .welcome-card{background:#2b2330;border-color:#43364b}
+html[data-theme="dark"] .welcome-art{background:radial-gradient(ellipse at 50% 90%,#403348 0,#403348 55%,transparent 56%)}
+html[data-theme="dark"] .art-folder{color:#776081;text-shadow:7px 7px 0 #634c6d}
+html[data-theme="dark"] .art-sun{background:#c99776}
+html[data-theme="dark"] .nav-item{color:#b8aebd}
+html[data-theme="dark"] .nav-item.active{color:#d8c3e0;background:#392e40}
+html[data-theme="dark"] .nav-item small{color:#d8c3e0;background:#463851}
+html[data-theme="dark"] .profile,html[data-theme="dark"] .setting-row,html[data-theme="dark"] .password-form{border-color:var(--line)}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .profile small,html[data-theme="dark"] .header-greeting span{color:#afa4b4}
+html[data-theme="dark"] .header-greeting strong{color:#dfcde5}
+html[data-theme="dark"] .theme-toggle{background:#2b2330;border-color:#4a3a52;color:#d9c9df}
+html[data-theme="dark"] .theme-toggle:hover,html[data-theme="dark"] .account-trigger:hover,html[data-theme="dark"] .account-trigger[aria-expanded="true"]{background:#3b3042;border-color:#634c6d}
+html[data-theme="dark"] .account-popover button{color:#ddd3e1}
+html[data-theme="dark"] .account-popover button:hover{background:#3b3042;color:#dfcde5}
+html[data-theme="dark"] .account-popover button.signout-item{color:#e49b91}
+html[data-theme="dark"] .account-popover button.signout-item:hover{background:#3b2926}
+html[data-theme="dark"] .account-menu-divider{background:var(--line)}
+html[data-theme="dark"] .account-avatar,.theme-dark .avatar{background:#4e3d56;color:#e3d5e8}
+html[data-theme="dark"] .file-row{border-color:#352c3a}
+html[data-theme="dark"] .file-icon{background:#372c3e;color:#c2a6cd}
+html[data-theme="dark"] .folder-icon{color:#cfb47f}
+html[data-theme="dark"] .file-actions button{color:#b9afbf}
+html[data-theme="dark"] .file-actions button:hover,html[data-theme="dark"] .folder-actions button:hover{background:#3b3042;color:#d8c3e0}
+html[data-theme="dark"] .secondary{background:#342b39;border-color:#4e3d56;color:#ded4e2}
+html[data-theme="dark"] .secondary:hover{background:#4c3b55}
+html[data-theme="dark"] .password-form input,html[data-theme="dark"] .move-control select,html[data-theme="dark"] .folder-actions select{background:#241f28;border-color:#4f4058;color:#e5dce9}
+html[data-theme="dark"] .view-toggle{background:#332a39}
+html[data-theme="dark"] .view-toggle button.selected{background:#51415a;color:#eadbee}
+html[data-theme="dark"] .empty{background:#211c25;border-color:#51415a;color:#b5abb9}
+html[data-theme="dark"] .empty h3{color:#ddd3e1}
+html[data-theme="dark"] .login-shell{background:radial-gradient(ellipse at 10% 10%,#2b2330,transparent 35%),#17141a}
+html[data-theme="dark"] .login-card .login-foot{border-color:var(--line);color:#a99faf}
+html[data-theme="dark"] .login-form label{color:#d0c6d5}
+html[data-theme="dark"] .login-form input{background:#241f28;border-color:#4d3d55;color:#eee8f0}
+html[data-theme="dark"] .notice{background:#382d3f;color:#dfcde5}
+html[data-theme="dark"] .alert{background:#3b2926;color:#e7a69d}
+
+@media(max-width:850px){.header-greeting{display:none}}
+@media(max-width:650px){.section-heading{gap:8px}.section-tools{gap:6px}.section-tools .heading-actions{gap:5px}.section-tools .upload-button{font-size:9px;padding:8px}.section-tools .square-button{width:31px;height:31px}.theme-toggle{width:33px;height:33px;border-radius:9px}.account-trigger{padding-right:4px}.account-chevron{display:none}.account-popover{right:0}}
+.login-theme-toggle{position:fixed;top:24px;right:24px}
+@media(max-width:650px){.login-theme-toggle{top:14px;right:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.overview-strip>div{background:#f4eff6;border-color:#e1d6e8;box-shadow:0 2px 8px #80618f0b}
+.overview-strip b{color:var(--accent-strong)}
+.welcome-card .light-button{transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.welcome-card .light-button:hover{background:#f0eaf2;transform:translateY(-1px);box-shadow:0 4px 12px #80618f20}
+html[data-theme="dark"] .overview-strip>div{background:#302637;border-color:#54445e;box-shadow:0 3px 10px #0003}
+html[data-theme="dark"] .overview-strip b{color:#e0cbe8}
+html[data-theme="dark"] .overview-strip span{color:#c0b5c8}
+html[data-theme="dark"] .welcome-card .light-button{border:1px solid #9a7ca8;background:#80618f;color:#fff;box-shadow:0 3px 10px #100b1440}
+html[data-theme="dark"] .welcome-card .light-button:hover{border-color:#b69bc2;background:#946fa3;box-shadow:0 5px 14px #100b1455}
+html[data-theme="dark"] .section-heading .count{background:#3b3042;color:#e0cbe8}
+html[data-theme="dark"] .files-section .empty{background:#1b1720;border-color:#493b50;color:#b9afbf}
+html[data-theme="dark"] .files-section .empty h3{color:#eee8f0}
+html[data-theme="dark"] .files-section .empty p{color:#b0a6b4}
+html[data-theme="dark"] .heading-actions .upload-button{border:1px solid #9a7ca8;background:#80618f;color:#fff;box-shadow:0 3px 10px #100b1440}
+html[data-theme="dark"] .heading-actions .upload-button:hover{border-color:#b69bc2;background:#946fa3;box-shadow:0 5px 14px #100b1455}
+html[data-theme="dark"] .folder-card-wrap:hover,html[data-theme="dark"] .folder-card:hover,html[data-theme="dark"] .file-card:hover,html[data-theme="dark"] .file-row:hover{border-color:#655372;background:#302637;color:var(--ink)}
+html[data-theme="dark"] .folder-card-wrap:hover .folder-card{background:transparent;color:var(--ink)}

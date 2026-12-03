@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import asyncio
 import os
 import re
 import secrets
@@ -23,7 +22,6 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, create_engine, fun
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.rate_limit import FailedLoginLimiter
-from app import core_registry
 
 
 class Settings(BaseSettings):
@@ -79,6 +77,9 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     username: Mapped[str] = mapped_column(String(80), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), default="user", server_default="user")
+    first_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    last_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
@@ -226,21 +227,30 @@ async def lifespan(_: FastAPI):
     settings.storage_root.mkdir(parents=True, exist_ok=True)
     (settings.storage_root / "objects").mkdir(exist_ok=True)
     (settings.storage_root / "temporary").mkdir(exist_ok=True)
+    # Starlette's multipart parser uses tempfile's selected directory when an
+    # upload rolls past its in-memory spool threshold. Pin it to persistent
+    # storage so large uploads do not fill the container's small /tmp tmpfs.
+    tempfile.tempdir = str((settings.storage_root / "temporary").resolve())
     # Schema is managed by Alembic at container startup.
     if settings.admin_password:
         with SessionLocal() as db:
             if not db.scalar(select(User).where(User.username == settings.admin_username)):
-                db.add(User(username=settings.admin_username, password_hash=hasher.hash(settings.admin_password)))
+                db.add(User(
+                    username=settings.admin_username,
+                    password_hash=hasher.hash(settings.admin_password),
+                    role="admin",
+                    first_name="Admins",
+                ))
                 db.commit()
-    registration = asyncio.create_task(core_registry.heartbeat())
-    try:
-        yield
-    finally:
-        core_registry.stop_heartbeat(registration)
+    yield
 
 
 app = FastAPI(title="HAVEN API", version="0.1.0", description="Local-first personal file storage", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin], allow_credentials=True,
+allowed_frontend_origins = {settings.frontend_origin.rstrip("/")}
+local_frontend_origins = {"http://localhost:3000", "http://127.0.0.1:3000"}
+if allowed_frontend_origins & local_frontend_origins:
+    allowed_frontend_origins.update(local_frontend_origins)
+app.add_middleware(CORSMiddleware, allow_origins=sorted(allowed_frontend_origins), allow_credentials=True,
                    allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type", "X-CSRF-Token"])
 
 
@@ -278,7 +288,13 @@ def login(body: LoginBody, response: Response, request: Request, db: Session = D
     common = {"secure": settings.cookie_secure, "samesite": "strict", "path": "/"}
     response.set_cookie(SESSION_COOKIE, token, httponly=True, max_age=settings.session_days * 86400, **common)
     response.set_cookie(CSRF_COOKIE, csrf, httponly=False, max_age=settings.session_days * 86400, **common)
-    return {"id": user.id, "username": user.username}
+    return {
+        "id": user.id,
+        "username": user.username,
+        "role": user.role,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+    }
 
 
 @app.post("/api/v1/auth/logout", dependencies=[Depends(csrf_guard)])
@@ -297,7 +313,13 @@ def logout(request: Request, response: Response, user: User = Depends(current_us
 
 @app.get("/api/v1/auth/me")
 def me(user: User = Depends(current_user)) -> dict:
-    return {"id": user.id, "username": user.username}
+    return {
+        "id": user.id,
+        "username": user.username,
+        "role": user.role,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+    }
 
 
 @app.post("/api/v1/auth/change-password", dependencies=[Depends(csrf_guard)])

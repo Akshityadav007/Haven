@@ -2,14 +2,14 @@
 
 ## Product and user priorities
 
-- HAVEN is the user's private home cloud storage product. Keep it distinct from Forge (development infrastructure) and ORION (AI assistant/intelligence layer); integrations can come later.
+- HAVEN is the user's private home cloud storage product and an independent application. Do not add dependencies or integrations with other projects or services.
 - Prioritize data ownership and local operation. The user wants working software before spending money on hardware or hosting.
 - Do not add paid services, paid infrastructure, purchases, or recurring costs without explicit approval.
 - The current development target is the user's Windows 11 machine. A Raspberry Pi may exist, but its exact model and capability have not been confirmed.
 
 ## Engineering direction
 
-- Build incrementally as a simple modular monolith for a single user.
+- Build incrementally as a simple modular monolith that supports multiple isolated users.
 - Use Next.js, FastAPI, PostgreSQL with SQLAlchemy/Alembic, and local filesystem storage behind an abstraction. Add Redis/Dramatiq only when background jobs need them.
 - Use opaque, server-managed sessions with HttpOnly cookies and Argon2id password hashes; do not store auth tokens in browser storage.
 - Store file bytes in the storage backend, never in PostgreSQL. Store metadata and logical folder information in PostgreSQL.

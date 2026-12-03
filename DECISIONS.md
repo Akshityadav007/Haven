@@ -12,13 +12,15 @@ Decisions captured from the referenced project conversation. Revisit them when r
 
 **Decision:** Local storage is the first data backend. Cloud compute used for development is distinct from storing personal files in the cloud; personal files should remain local in the initial phase.
 
-## D-003: Keep HAVEN separate from Forge and ORION
+## D-003: Keep HAVEN standalone
 
-**Decision:** HAVEN is private storage; Forge is development infrastructure; ORION is the intelligence layer. They may integrate later but are not one combined initial system.
+**Decision:** HAVEN is an independent private storage application. It has no dependency on or integration with other projects or services.
 
-## D-004: Use a simple single-user architecture
+## D-004: Use a simple multi-user architecture
 
-**Decision:** Start with Next.js, FastAPI, PostgreSQL, local filesystem storage, and Docker Compose. Keep a modular monolith; avoid Kubernetes, distributed storage, and microservices.
+**Decision:** Start with Next.js, FastAPI, PostgreSQL, local filesystem storage, and Docker Compose. Support multiple isolated user accounts in one modular monolith; avoid Kubernetes, distributed storage, and microservices. Keep account creation restricted to local administration until the admin panel is implemented.
+
+**Reason:** The user requires multiple HAVEN accounts while keeping the initial system simple and locally operated.
 
 ## D-005: Separate file bytes from metadata
 

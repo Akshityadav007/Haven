@@ -1,32 +1,65 @@
 services:
+  db:
+    networks:
+      default:
+        ipv4_address: 172.31.250.4
+        aliases:
+          - db
   api:
     ports: !reset []
     command:
       - sh
       - -ec
-      - alembic -c alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=172.30.250.2
+      - alembic -c alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=172.31.250.2
     environment:
       COOKIE_SECURE: "true"
       FRONTEND_ORIGIN: https://${HAVEN_DOMAIN:?Set HAVEN_DOMAIN in .env}
     networks:
-      default: {}
-      internet-edge:
-        ipv4_address: 172.30.250.3
-        aliases:
-          - haven-api
+      default:
+        ipv4_address: 172.31.250.3
   web:
     ports: !reset []
     build:
       args:
         NEXT_PUBLIC_API_URL: ""
     networks:
-      default: {}
-      internet-edge:
-        ipv4_address: 172.30.250.4
-        aliases:
-          - haven-web
+      default:
+        ipv4_address: 172.31.250.5
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      HAVEN_DOMAIN: ${HAVEN_DOMAIN:?Set HAVEN_DOMAIN in .env}
+      HAVEN_SNI: ${HAVEN_SNI:?Set HAVEN_SNI to the bare IPv6 address}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.31.250.2
+      caddy-egress: {}
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 networks:
-  default: {}
-  internet-edge:
-    name: orion-edge
-    external: true
+  default:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+  caddy-egress: {}
+volumes:
+  caddy_data:
+  caddy_config:

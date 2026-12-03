@@ -1,16 +1,16 @@
 # HAVEN
 
-HAVEN is a private, single-user cloud drive designed to keep personal data under the user's control. The first milestone is a reliable application that runs locally on the existing Windows 11 development machine. Build and validate the software before spending money on dedicated hardware or hosting.
+HAVEN is a private, multi-user cloud drive designed to keep personal data under the users' control. The first milestone is a reliable application that runs locally on the existing Windows 11 development machine. Build and validate the software before spending money on dedicated hardware or hosting.
 
 ## Initial product scope
 
-- Sign in to a single-user account.
+- Sign in to an account with private files and folders scoped to that user.
 - Browse folders and file metadata.
 - Create folders, upload and download files, and delete and restore them.
 - Keep file contents on a persistent local filesystem; keep metadata in PostgreSQL.
 - Run the complete stack locally with Docker Compose.
 
-Secure remote access, sharing, mobile applications, version history, and ORION-powered search are later milestones. Do not expose the local service to the internet until remote access has a deliberate security design.
+Secure remote access, sharing, mobile applications, version history, and AI-powered search are later milestones. HAVEN is a standalone application with no cross-project service integrations. Do not expose it until the documented security gates are complete.
 
 ## Planned stack
 
@@ -39,9 +39,13 @@ The API docs are at [http://localhost:8000/docs](http://localhost:8000/docs). Th
 
 The first administrator is created from environment variables on first startup. Changing `ADMIN_PASSWORD` later does not reset an existing account; use Settings to change it.
 
-### Optional ORION Core registry
+### Multiple users
 
-Haven can advertise its API health to ORION Core without depending on Core for startup. To opt in, create the shared Docker network once (`docker network create orion-backbone`), set `ORION_SERVICE_TOKEN` in `.env` to the Haven token configured under the `haven` key in Core's `CORE_SERVICE_TOKENS_JSON`, and start using `docker compose -f docker-compose.yml -f compose.orion.yaml up --build -d`. Core must also use its `compose.orion.yaml` overlay. Haven refreshes its 120-second lease every 40 seconds; if Core is unavailable, Haven continues operating and the lease expires. This local bridge uses HTTP and bearer credentials, so keep the network restricted to trusted local containers.
+HAVEN scopes file and folder access to each signed-in user. The first bootstrapped account is an administrator; accounts created through the interim local CLI are regular users. Until the admin panel exists, create accounts from an interactive terminal with `docker compose exec api python -m app.cli create-user --username <username> --first-name <first-name> --last-name <last-name>`. The CLI prompts for a password without placing it in shell history. See [FUTURE_PLANS.md](FUTURE_PLANS.md) for the planned admin panel.
+
+### Internet profile
+
+The standalone Internet profile uses Caddy for TLS and same-origin routing. Review [docs/deployment.md](docs/deployment.md), set a real public `HAVEN_DOMAIN` in `.env`, and complete every backup, image, firewall, and authentication gate before publishing it. Start it with `docker compose -f docker-compose.yml -f compose.internet.yaml up --build -d`. Only Caddy publishes ports; the web app, API, and database remain on an internal Docker network.
 
 To create a consistent encrypted local backup, install age, set its public recipient in AGE_RECIPIENT, then run ./infrastructure/scripts/backup.ps1. The script fails closed without encryption and removes its temporary plaintext artifacts. See docs/deployment.md for recovery guidance.
 

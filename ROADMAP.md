@@ -4,15 +4,15 @@ This roadmap reflects the project direction from the referenced planning convers
 
 ## Current implementation status
 
-The first code pass includes a FastAPI API, a Next.js web interface, PostgreSQL schema migration, local opaque-object storage, one-user bootstrap, session login, file/folder operations, trash/restore, search, dashboard counts, and a local backup script. The API suite covers login, CSRF, password rotation, upload/download, file moves, trash, and folder lifecycle using SQLite. The UI build and API tests passed. Docker images have now built and started; PostgreSQL migration and readiness passed. The 100 MiB upload/restart/session/checksum acceptance flow passed against the running Compose stack and cleaned up its generated object.
+The implementation includes a FastAPI API, a Next.js web interface, PostgreSQL schema migrations, local opaque-object storage, multi-user accounts and roles, session login, file/folder operations, trash/restore, search, dashboard counts, and a local backup script. Users and their file/folder metadata are scoped by account. Until the admin panel is built, regular accounts are provisioned by a local API-container CLI. The API suite covers login, CSRF, password rotation, upload/download, file moves, trash, and folder lifecycle using SQLite. The UI build and API tests passed. Docker images have built and started; PostgreSQL migration and readiness passed. The 100 MiB upload/restart/session/checksum acceptance flow passed against the running Compose stack and cleaned up its generated object.
 
-The full product specification remains broader than this first pass: audit activity presentation, session/device controls, file preview, richer category/date search, complete folder actions in the UI, and a rehearsed restore workflow still need follow-up work.
+The full product specification remains broader than this first pass: the browser-based admin panel, audit activity presentation, session/device controls, file preview, richer category/date search, and a rehearsed restore workflow still need follow-up work.
 
 ## Product fit and next step
 
-HAVEN's purpose is a private, self-hosted cloud drive for documents and files used across the user's AI infrastructure. The current local milestone already provides private folder/file organization, upload/download, name search, recoverable deletion, persistent local file bytes, and PostgreSQL metadata. This is sufficient for the present storage goal; pause new feature development while using the drive and confirming real storage/recovery needs.
+HAVEN's purpose is an independent, private, self-hosted cloud drive for documents and files. The current local milestone already provides private folder/file organization, upload/download, name search, recoverable deletion, persistent local file bytes, and PostgreSQL metadata. This is sufficient for the present storage goal; pause new feature development while using the drive and confirming real storage/recovery needs.
 
-Direct machine access for AI systems (for example, scoped service tokens) is not implemented. The API currently uses the user's browser session. Add machine credentials and a least-privilege integration only when an AI client actually needs direct access; do not share the user's password with AI processes. Version history, mobile access, public sharing, and AI-powered document search remain unimplemented future work.
+Direct machine access, version history, mobile access, public sharing, and AI-powered document search remain unimplemented future work.
 ## 0. Establish the foundation
 
 - Confirm the repository layout and local development workflow.
@@ -44,8 +44,7 @@ Direct machine access for AI systems (for example, scoped service tokens) is not
 - Consider dedicated hardware only after software works and measured usage demonstrates a need.
 - Move storage to a NAS or home server through the storage abstraction, preserving data and verifying checksums.
 
-## 5. Ecosystem integrations
+## 5. Deferred product capabilities
 
-- Consider controlled ORION access to selected files and APIs, with user-defined permissions.
-- Consider Forge integration separately; HAVEN remains the data storage product.
 - Sharing, mobile clients, version history, and AI search remain future scope until prioritized.
+- HAVEN remains a standalone application without cross-project service integrations.

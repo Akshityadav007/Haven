@@ -1,9 +1,37 @@
 import hashlib
 
+from fastapi.testclient import TestClient
+
+from app import main
+from app.main import User, hasher
+
 
 def test_private_routes_require_login(client):
     assert client.get("/api/v1/files").status_code == 401
     assert client.get("/api/v1/dashboard/stats").status_code == 401
+
+
+def test_user_data_is_isolated(signed_in):
+    with main.SessionLocal() as db:
+        db.add(User(username="second", password_hash=hasher.hash("a separate test password"), role="user"))
+        db.commit()
+
+    folder = signed_in.post("/api/v1/folders", json={"name": "Private"}).json()
+    uploaded = signed_in.post(
+        "/api/v1/files/upload",
+        files={"file": ("private.txt", b"private contents", "text/plain")},
+    ).json()
+
+    second = TestClient(main.app)
+    login = second.post(
+        "/api/v1/auth/login",
+        json={"username": "second", "password": "a separate test password"},
+    )
+    assert login.status_code == 200
+    assert login.json()["role"] == "user"
+    assert second.get("/api/v1/files").json() == {"folders": [], "files": []}
+    assert second.get(f"/api/v1/files?folder_id={folder['id']}").status_code == 404
+    assert second.get(f"/api/v1/files/{uploaded['id']}/download").status_code == 404
 
 
 def test_login_rejects_invalid_password(client):
@@ -44,6 +72,20 @@ def test_state_changing_requests_require_csrf(client):
     assert response.status_code == 200
     client.headers.pop("X-CSRF-Token", None)
     assert client.post("/api/v1/folders", json={"name": "Private"}).status_code == 403
+
+
+def test_cors_accepts_both_local_frontend_addresses(client):
+    for origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        response = client.options(
+            "/api/v1/auth/login",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-csrf-token",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
 
 
 def test_password_change_rotates_access(signed_in):
